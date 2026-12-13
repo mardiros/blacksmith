@@ -6,7 +6,9 @@ from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, generate_latest
 from purgatory import AsyncRedisUnitOfWork
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
+from starlette.routing import Route
 
+import blacksmith
 from blacksmith import (
     AsyncCircuitBreakerMiddleware,
     AsyncClientFactory,
@@ -56,12 +58,10 @@ async def send_email(user: User, message: str):
     s.quit()
 
 
-@app.route("/v1/notification", methods=["GET"])
 async def get_notif(request):
     return JSONResponse({"detail": "Use POST"}, status_code=200)
 
 
-@app.route("/v1/notification", methods=["POST"])
 async def post_notif(request):
     body = await request.json()
     api_user = await cli("api_user")
@@ -79,10 +79,25 @@ async def post_notif(request):
     )
 
 
-@app.route("/metrics", methods=["GET"])
 async def get_metrics(request):
     resp = Response(
         generate_latest(REGISTRY),
         media_type=CONTENT_TYPE_LATEST,
     )
     return resp
+
+
+routes = [
+    Route("/metrics", get_metrics, methods=["GET"]),
+    Route("/v1/notification", get_notif, methods=["GET"]),
+    Route("/v1/notification", post_notif, methods=["POST"]),
+]
+
+
+async def lifespan(app: Starlette):
+    blacksmith.scan("notif.resources")
+    await cli.initialize()
+    yield
+
+
+app = Starlette(routes=routes, lifespan=lifespan)
