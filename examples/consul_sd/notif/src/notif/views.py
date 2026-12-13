@@ -4,15 +4,14 @@ from textwrap import dedent
 
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
+from starlette.routing import Route
 
+import blacksmith
 from blacksmith import AsyncClientFactory, AsyncConsulDiscovery
 from notif.resources.user import User
 
-app = Starlette(debug=True)
-
 sd = AsyncConsulDiscovery()
 cli = AsyncClientFactory(sd)
-
 
 smtp_sd = AsyncConsulDiscovery(unversioned_service_url_fmt="{address} {port}")
 
@@ -37,15 +36,27 @@ async def send_email(user: User, message: str):
     s.quit()
 
 
-@app.route("/v1/notification", methods=["GET"])
 async def get_notif(request):
     return JSONResponse({"detail": "Use POST"}, status_code=200)
 
 
-@app.route("/v1/notification", methods=["POST"])
 async def post_notif(request):
     body = await request.json()
     api_user = await cli("api_user")
     user: User = (await api_user.users.get({"username": body["username"]})).unwrap()
     await send_email(user, body["message"])
     return JSONResponse({"detail": f"{user.email} accepted"}, status_code=202)
+
+
+routes = [
+    Route("/v1/notification", get_notif, methods=["GET"]),
+    Route("/v1/notification", post_notif, methods=["POST"]),
+]
+
+
+async def lifespan(app: Starlette):
+    blacksmith.scan("notif.resources")
+    yield
+
+
+app = Starlette(routes=routes, lifespan=lifespan)

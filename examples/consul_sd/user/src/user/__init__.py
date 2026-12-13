@@ -1,8 +1,7 @@
 import uvicorn
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
-
-app = Starlette(debug=True)
+from starlette.routing import Route
 
 USERS = {
     "naruto": {
@@ -22,7 +21,6 @@ USERS = {
 }
 
 
-@app.route("/v1/users/{username}", methods=["GET"])
 async def show_user(request):
     username = request.path_params["username"]
     try:
@@ -30,6 +28,12 @@ async def show_user(request):
     except KeyError:
         return JSONResponse({"detail": "user not found"}, status_code=404)
 
+
+routes = [
+    Route("/v1/users/{username}", show_user, methods=["GET"]),
+]
+
+app = Starlette(routes=routes, debug=True)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
