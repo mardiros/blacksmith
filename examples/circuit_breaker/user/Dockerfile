@@ -1,20 +1,17 @@
-FROM python:3-slim
+FROM alpine:3.23
 LABEL maintainer="guillaume@gauvr.it"
 
-WORKDIR /srv/user
+WORKDIR /app
+
+RUN apk update && \
+    apk add --no-cache \
+    python3-dev \
+    uv
+
+COPY pyproject.toml uv.lock /app
+RUN uv sync
+COPY . /app
+RUN uv sync
+
 EXPOSE 8000
-
-RUN pip install poetry
-
-RUN useradd user --home /home/user && \
-    mkdir -p /home/user && \
-    chown -R user:user /home/user && \
-    chown -R user:user /srv/user
-USER user
-
-COPY pyproject.toml poetry.lock /srv/user/
-RUN poetry install
-COPY . /srv/user/
-RUN poetry install
-
-CMD ["poetry", "run", "python", "src/user/__init__.py"]
+CMD ["uv", "run", "python", "src/user/__init__.py"]
