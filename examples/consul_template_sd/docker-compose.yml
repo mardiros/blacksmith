@@ -30,9 +30,11 @@ services:
       - "internal"
     ports:
       - "80:80"
+    environment:
+      - "SERVICE_IGNORE=true"
 
   consul:
-    image: "consul:latest"
+    image: "consul:1.15.4"
     command: "agent -server -ui -node=server-1 -bootstrap-expect=1 -client=0.0.0.0"
     environment:
       - "SERVICE_IGNORE=true"
@@ -45,12 +47,17 @@ services:
       - "traefik.http.services.consul.loadbalancer.server.port=8500"
 
   registrator:
-    image: "gliderlabs/registrator"
-    command: -internal consul://consul:8500
+    image: "hypolas/registrator:v1.1.8"
+    command:
+        - -internal
+        - -cleanup
+        - -resync=10
+        - -networks-priority=internal
+        - consul://consul:8500
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
     networks:
       - "internal"
-    volumes:
-      - /var/run/docker.sock:/tmp/docker.sock
     depends_on:
       - consul
 
@@ -84,9 +91,6 @@ services:
       - "SERVICE_TAGS=api"
     networks:
       - "internal"
-    # volumes:
-    #   - "./notif:/srv/notif"
-    #   - "../../src/blacksmith:/home/notif/.cache/pypoetry/virtualenvs/notif-E5XGZiq1-py3.10/lib/python3.10/site-packages/blacksmith"
 
   mailhog:
     image: mailhog/mailhog
