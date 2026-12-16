@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlencode
 from pydantic import BaseModel, SecretBytes, SecretStr
 
 # assume we can use deprecated stuff until we support both version
-from pydantic.deprecated.json import ENCODERS_BY_TYPE as BASE_TYPES  # type: ignore
+from pydantic.deprecated.json import ENCODERS_BY_TYPE as BASE_TYPES
 from pydantic.fields import FieldInfo
 from pydantic.networks import AnyUrl
 from pydantic_core import Url as PydantiCoreUrl

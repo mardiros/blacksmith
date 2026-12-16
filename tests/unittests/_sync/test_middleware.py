@@ -425,7 +425,7 @@ def test_circuit_breaker_listener(
             ContextChanged(
                 name="dummy",
                 state="opened",
-                opened_at=brk.context._state.opened_at,  # type:ignore
+                opened_at=brk.context._state.opened_at,
             ),
         ),
     ]

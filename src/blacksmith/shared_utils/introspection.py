@@ -8,10 +8,10 @@ from typing import (
 from pydantic import ValidationError
 
 try:
-    from types import UnionType  # type: ignore
+    from types import UnionType
 except ImportError:  # coverage: ignore
     # python 3.9 compat
-    UnionType = Union  # type: ignore
+    UnionType = Union
 
 
 def is_union(typ: type[Any]) -> bool:
@@ -28,7 +28,7 @@ def is_union(typ: type[Any]) -> bool:
 def is_instance_with_union(val: Any, typ: type[Any]) -> bool:
     # isinstance does not support union type in old interpreter,
     if is_union(typ):
-        r = [isinstance(val, t) for t in typ.__args__]  # type: ignore
+        r = [isinstance(val, t) for t in typ.__args__]
         return any(r)
     return isinstance(val, typ)
 
@@ -36,9 +36,9 @@ def is_instance_with_union(val: Any, typ: type[Any]) -> bool:
 def build_pydantic_union(typ: Any, params: Mapping[str, Any]) -> Any:
     if is_union(typ):
         err: Exception | None = None
-        for t in typ.__args__:  # type: ignore
+        for t in typ.__args__:
             try:
-                return build_pydantic_union(t, params)  # type: ignore
+                return build_pydantic_union(t, params)
             except ValidationError as e:
                 err = e
         if err:

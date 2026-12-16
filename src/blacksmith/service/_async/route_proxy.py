@@ -49,7 +49,7 @@ def build_timeout(timeout: ClientTimeout) -> HTTPTimeout:
         timeout = HTTPTimeout(timeout)
     elif isinstance(timeout, tuple):
         timeout = HTTPTimeout(*timeout)
-    return timeout
+    return cast(HTTPTimeout, timeout)
 
 
 class AsyncRouteProxy(Generic[TCollectionResponse, TResponse, TError_co]):
@@ -106,7 +106,7 @@ class AsyncRouteProxy(Generic[TCollectionResponse, TResponse, TError_co]):
             build_params = param_schema()
         elif not is_instance_with_union(params, param_schema):
             raise WrongRequestTypeException(
-                params.__class__,  # type: ignore
+                params.__class__,
                 method,
                 self.name,
                 self.client_name,

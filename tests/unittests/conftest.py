@@ -1,5 +1,5 @@
 import pytest
-from prometheus_client import CollectorRegistry  # type: ignore
+from prometheus_client import CollectorRegistry
 
 from blacksmith.domain.model import HTTPRequest, HTTPTimeout
 from blacksmith.domain.model.middleware.prometheus import PrometheusMetrics

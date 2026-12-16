@@ -1,7 +1,7 @@
 from typing import Any
 
 import pytest
-from prometheus_client import CollectorRegistry  # type: ignore
+from prometheus_client import CollectorRegistry
 
 from blacksmith.domain.model.http import HTTPRequest, HTTPResponse, HTTPTimeout
 from blacksmith.domain.model.middleware.http_cache import CacheControlPolicy
@@ -222,7 +222,7 @@ def test_cache_middleware_policy_handle(
             super().__init__("%")
             self.handle_request_called = False
 
-        def handle_request(self, req, client_name, path) -> bool:  # type: ignore
+        def handle_request(self, req, client_name, path) -> bool:
             self.handle_request_called = True
             return False
 

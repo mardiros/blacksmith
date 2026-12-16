@@ -6,7 +6,7 @@ from ..scanned_resources import registry
 
 
 class GetParam(Request):
-    name: str = PathInfoField(str)
+    name: str = PathInfoField()
 
 
 class Bintje(Response):
