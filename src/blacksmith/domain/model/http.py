@@ -5,10 +5,16 @@ from typing import (
     Any,
     Protocol,
 )
+from urllib.parse import quote
 
 from blacksmith.typing import HTTPMethod, Json, Url
 
-simpletypes = str | int | float | bool
+
+class SafeURL(str):
+    """a type to allow arbitrary values in a path segment."""
+
+
+simpletypes = str | int | float | bool | SafeURL
 Links = dict[str | None, dict[str, str]]
 RequestBody = (
     str
@@ -22,6 +28,19 @@ RequestAttachments = dict[
     str,
     tuple[str, bytes, str | None, Mapping[str, str]],
 ]
+
+
+def quote_slug(value: simpletypes) -> str:
+    """
+    Urlencode a path segment to prevent injection.
+    Note that `.` and `..` are not encoded by the quote function.
+
+    Use SafeURL type to allows `/` in the path segment.
+    """
+    if isinstance(value, SafeURL):
+        return quote(value)
+
+    return quote(str(value), safe="")
 
 
 class HTTPTimeout:
@@ -63,7 +82,9 @@ class HTTPRequest:
 
     @property
     def url(self) -> str:
-        return self.url_pattern.format(**self.path)
+        return self.url_pattern.format(
+            **{k: quote_slug(v) for k, v in self.path.items()}
+        )
 
 
 def parse_header_links(value: str) -> list[dict[str, str]]:

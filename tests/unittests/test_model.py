@@ -15,7 +15,7 @@ from blacksmith.domain.model import (
     Response,
     ResponseBox,
 )
-from blacksmith.domain.model.http import HTTPTimeout, parse_header_links
+from blacksmith.domain.model.http import HTTPTimeout, SafeURL, parse_header_links
 
 
 class Vanilla(BaseModel):
@@ -71,6 +71,32 @@ def test_request_url() -> None:
     )
 
     assert req.url == "/foo/John/bar/42"
+
+
+def test_request_url_encoded() -> None:
+    req = HTTPRequest(
+        method="GET",
+        url_pattern="/foo/{name}",
+        path={"name": "../bar/joe"},
+        querystring={},
+        headers={"H": "h"},
+        body="",
+    )
+
+    assert req.url == "/foo/..%2Fbar%2Fjoe"
+
+
+def test_request_url_encoded_safe() -> None:
+    req = HTTPRequest(
+        method="GET",
+        url_pattern="/templates/{name}",
+        path={"name": SafeURL("path/to/template")},
+        querystring={},
+        headers={"H": "h"},
+        body="",
+    )
+
+    assert req.url == "/templates/path/to/template"
 
 
 def test_parse_header_links() -> None:
