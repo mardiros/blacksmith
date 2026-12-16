@@ -33,7 +33,7 @@ class MyErrorFormat(BaseModel):
 
 
 def error_parser(error: HTTPError) -> MyErrorFormat:
-    return MyErrorFormat(**error.json)  # type: ignore
+    return MyErrorFormat(**error.json)
 
 
 class FakeTransport(AsyncAbstractTransport):
@@ -303,7 +303,7 @@ async def test_route_proxy_collection_get() -> None:
     resp = result.unwrap()
     assert resp.meta.total_count == 10
     assert resp.meta.count == 2
-    lresp = list(resp)  # type: ignore
+    lresp = list(resp)
     assert lresp == [{"name": "alice"}, {"name": "bob"}]
 
 
@@ -340,7 +340,7 @@ async def test_route_proxy_collection_get_with_parser() -> None:
     resp = result.unwrap()
     assert resp.meta.total_count == 10
     assert resp.meta.count == 2
-    lresp = list(resp)  # type: ignore
+    lresp = list(resp)
     assert lresp == [{"name": "alice"}, {"name": "bob"}]
 
 

@@ -51,7 +51,7 @@ class SyncHttpxTransport(SyncAbstractTransport):
                     if req.attachments
                     else {"content": req.body}
                 )
-                r = client.request(  # type: ignore
+                r = client.request(
                     req.method,
                     req.url,
                     params=req.querystring,

@@ -19,7 +19,7 @@ from blacksmith.domain.model.http import HTTPRequest
 
 
 class TLDInfoGetParam(Request):
-    name: str = PathInfoField(str)
+    name: str = PathInfoField()
 
 
 class TLDResponse(Response):

@@ -9,7 +9,7 @@ from typing import (
     cast,
 )
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from result import Result
 from result.result import F, U
 
@@ -29,15 +29,19 @@ BODY: HttpLocation = "body"
 ATTACHMENT: HttpLocation = "attachment"
 
 
-PathInfoField = partial(Field, json_schema_extra={"location": PATH})
+PathInfoField = partial(Field, json_schema_extra={"location": cast(JsonValue, PATH)})
 """Declare field that are serialized to the path info."""
-HeaderField = partial(Field, json_schema_extra={"location": HEADER})
+HeaderField = partial(Field, json_schema_extra={"location": cast(JsonValue, HEADER)})
 """Declare field that are serialized in http request header."""
-QueryStringField = partial(Field, json_schema_extra={"location": QUERY})
+QueryStringField = partial(
+    Field, json_schema_extra={"location": cast(JsonValue, QUERY)}
+)
 """Declare field that are serialized in the http querystring."""
-PostBodyField = partial(Field, json_schema_extra={"location": BODY})
+PostBodyField = partial(Field, json_schema_extra={"location": cast(JsonValue, BODY)})
 """Declare field that are serialized in the json document."""
-AttachmentField = partial(Field, json_schema_extra={"location": ATTACHMENT})
+AttachmentField = partial(
+    Field, json_schema_extra={"location": cast(JsonValue, ATTACHMENT)}
+)
 """Declare field that are serialized in the json document."""
 
 
@@ -236,9 +240,7 @@ class ResponseBox(Generic[TResponse, TError_co]):
         then a ``Ok(None)`` is return to not raise any
         :class:`blacksmith.NoResponseSchemaException`
         """
-        return self.raw_result.map(self._cast_optional_resp).map_err(
-            self.error_parser  # type: ignore
-        )
+        return self.raw_result.map(self._cast_optional_resp).map_err(self.error_parser)
 
     def is_ok(self) -> bool:
         """Return True if the response was an http success."""
@@ -304,7 +306,7 @@ class ResponseBox(Generic[TResponse, TError_co]):
 
         :raises NoResponseSchemaException: if there are no response schema set.
         """
-        return self._result.map(op)  # type: ignore
+        return self._result.map(op)
 
     def map_or(self, default: U, op: Callable[[TResponse], U]) -> U:
         """
@@ -331,7 +333,7 @@ class ResponseBox(Generic[TResponse, TError_co]):
         :raises NoResponseSchemaException: if there are no response schema set.
         """
         # works in mypy, not in pylance
-        return self.raw_result.map(self._cast_resp).map_err(op)  # type: ignore
+        return self.raw_result.map(self._cast_resp).map_err(op)
 
     def and_then(
         self, op: Callable[[TResponse], Result[U, HTTPError]]

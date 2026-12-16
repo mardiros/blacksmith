@@ -47,18 +47,18 @@ class FakeConsulTransport(SyncAbstractTransport):
 
     def __call__(
         self,
-        request: HTTPRequest,
+        req: HTTPRequest,
         client_name: ClientName,
         path: Path,
         timeout: HTTPTimeout,
     ) -> HTTPResponse:
-        if request.path["name"] == "dummy-v2":
+        if req.path["name"] == "dummy-v2":
             return HTTPResponse(200, {}, [])
 
-        if request.path["name"] == "dummy-v3":
+        if req.path["name"] == "dummy-v3":
             raise HTTPError(
                 "422 Unprocessable entity",
-                request,
+                req,
                 HTTPResponse(422, {}, {"detail": "error"}),
             )
 
@@ -225,8 +225,8 @@ def router_sd() -> SyncRouterDiscovery:
     return SyncRouterDiscovery()
 
 
-class SyncFakeHttpMiddlewareCache(SyncAbstractCache):
-    """Abstract Redis Client."""
+class SyncInMemoryHttpMiddlewareCache(SyncAbstractCache):
+    """In memory http middleware."""
 
     def __init__(self, data: dict[str, tuple[int, str]] | None = None) -> None:
         super().__init__()
@@ -236,28 +236,28 @@ class SyncFakeHttpMiddlewareCache(SyncAbstractCache):
     def initialize(self) -> None:
         self.initialize_called = True
 
-    def get(self, key: str) -> str | None:
-        """Get a value from redis"""
+    def get(self, name: str) -> str | None:
+        """Get a value from ram"""
         try:
-            return self.val[key][1]
+            return self.val[name][1]
         except KeyError:
             return None
 
-    def set(self, key: str, val: str, ex: timedelta) -> None:
-        """Get a value from redis"""
-        self.val[key] = (ex.seconds, val)
+    def set(self, name: str, value: Any, ex: timedelta) -> bool | None:
+        """Get a value from ram"""
+        self.val[name] = (ex.seconds, value)
 
 
 @pytest.fixture
-def fake_http_middleware_cache() -> SyncFakeHttpMiddlewareCache:
-    return SyncFakeHttpMiddlewareCache()
+def fake_http_middleware_cache() -> SyncInMemoryHttpMiddlewareCache:
+    return SyncInMemoryHttpMiddlewareCache()
 
 
 @pytest.fixture
 def fake_http_middleware_cache_with_data(
     params: Mapping[str, Any],
-) -> SyncFakeHttpMiddlewareCache:
-    return SyncFakeHttpMiddlewareCache(params["initial_cache"])
+) -> SyncInMemoryHttpMiddlewareCache:
+    return SyncInMemoryHttpMiddlewareCache(params["initial_cache"])
 
 
 class Trace(AbstractTraceContext):

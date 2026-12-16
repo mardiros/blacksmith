@@ -4,12 +4,12 @@ from blacksmith.domain.registry import Registry
 
 
 class GetParam(Request):
-    name: str = PathInfoField(str)
+    name: str = PathInfoField()
 
 
 class PostParam(Request):
-    name: str = PostBodyField(str)
-    age: int = PostBodyField(int)
+    name: str = PostBodyField()
+    age: int = PostBodyField()
 
 
 class GetResponse(Response):

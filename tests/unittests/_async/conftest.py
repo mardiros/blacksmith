@@ -47,18 +47,18 @@ class FakeConsulTransport(AsyncAbstractTransport):
 
     async def __call__(
         self,
-        request: HTTPRequest,
+        req: HTTPRequest,
         client_name: ClientName,
         path: Path,
         timeout: HTTPTimeout,
     ) -> HTTPResponse:
-        if request.path["name"] == "dummy-v2":
+        if req.path["name"] == "dummy-v2":
             return HTTPResponse(200, {}, [])
 
-        if request.path["name"] == "dummy-v3":
+        if req.path["name"] == "dummy-v3":
             raise HTTPError(
                 "422 Unprocessable entity",
-                request,
+                req,
                 HTTPResponse(422, {}, {"detail": "error"}),
             )
 
@@ -225,8 +225,8 @@ def router_sd() -> AsyncRouterDiscovery:
     return AsyncRouterDiscovery()
 
 
-class AsyncFakeHttpMiddlewareCache(AsyncAbstractCache):
-    """Abstract Redis Client."""
+class AsyncInMemoryHttpMiddlewareCache(AsyncAbstractCache):
+    """In memory http middleware."""
 
     def __init__(self, data: dict[str, tuple[int, str]] | None = None) -> None:
         super().__init__()
@@ -236,28 +236,28 @@ class AsyncFakeHttpMiddlewareCache(AsyncAbstractCache):
     async def initialize(self) -> None:
         self.initialize_called = True
 
-    async def get(self, key: str) -> str | None:
-        """Get a value from redis"""
+    async def get(self, name: str) -> str | None:
+        """Get a value from ram"""
         try:
-            return self.val[key][1]
+            return self.val[name][1]
         except KeyError:
             return None
 
-    async def set(self, key: str, val: str, ex: timedelta) -> None:
-        """Get a value from redis"""
-        self.val[key] = (ex.seconds, val)
+    async def set(self, name: str, value: Any, ex: timedelta) -> bool | None:
+        """Get a value from ram"""
+        self.val[name] = (ex.seconds, value)
 
 
 @pytest.fixture
-def fake_http_middleware_cache() -> AsyncFakeHttpMiddlewareCache:
-    return AsyncFakeHttpMiddlewareCache()
+def fake_http_middleware_cache() -> AsyncInMemoryHttpMiddlewareCache:
+    return AsyncInMemoryHttpMiddlewareCache()
 
 
 @pytest.fixture
 def fake_http_middleware_cache_with_data(
     params: Mapping[str, Any],
-) -> AsyncFakeHttpMiddlewareCache:
-    return AsyncFakeHttpMiddlewareCache(params["initial_cache"])
+) -> AsyncInMemoryHttpMiddlewareCache:
+    return AsyncInMemoryHttpMiddlewareCache(params["initial_cache"])
 
 
 class Trace(AbstractTraceContext):

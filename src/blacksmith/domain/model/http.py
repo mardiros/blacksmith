@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from typing import (
     Any,
     Protocol,
-    cast,
 )
 
 from blacksmith.typing import HTTPMethod, Json, Url
@@ -169,4 +168,4 @@ class HTTPResponse:
             for link in links:
                 key = link.get("rel") or link.get("url")
                 ldict[key] = link
-        return cast(Links, ldict)
+        return ldict

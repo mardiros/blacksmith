@@ -21,7 +21,7 @@ dummy_error_500_response = Response(500, headers=headers, text="internal server 
 
 
 def dummy_query_timeout() -> None:
-    raise HttpxTimeoutException("ReadTimeout", request=None)  # type: ignore
+    raise HttpxTimeoutException("ReadTimeout", request=None)
 
 
 @mock.patch(
@@ -102,7 +102,7 @@ async def test_query_http_422(patch: Any) -> None:
 
 @mock.patch(
     "httpx._client.AsyncClient.request",
-    side_effect=lambda *args, **kwargs: dummy_query_timeout(),  # type: ignore
+    side_effect=lambda *args, **kwargs: dummy_query_timeout(),
 )
 async def test_query_http_timeout(patch: Any) -> None:
     transport = AsyncHttpxTransport()

@@ -4,7 +4,7 @@ from .. import registry
 
 
 class GetParam(Request):
-    name: str = PathInfoField(str)
+    name: str = PathInfoField()
 
 
 class GetResponse(Response):

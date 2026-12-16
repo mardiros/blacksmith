@@ -51,7 +51,7 @@ class AsyncHttpxTransport(AsyncAbstractTransport):
                     if req.attachments
                     else {"content": req.body}
                 )
-                r = await client.request(  # type: ignore
+                r = await client.request(
                     req.method,
                     req.url,
                     params=req.querystring,

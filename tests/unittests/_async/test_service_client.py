@@ -2,8 +2,8 @@ from typing import Any, cast
 
 import httpx
 import pytest
-from _pytest._code.code import ExceptionInfo  # type: ignore
-from prometheus_client import CollectorRegistry  # type: ignore
+from _pytest._code.code import ExceptionInfo
+from prometheus_client import CollectorRegistry
 from pydantic import BaseModel, Field
 
 from blacksmith.domain.exceptions import (
@@ -44,7 +44,7 @@ class MyErrorFormat(BaseModel):
 
 
 def error_parser(error: HTTPError) -> MyErrorFormat:
-    return MyErrorFormat(**error.json)  # type: ignore
+    return MyErrorFormat(**error.json)
 
 
 class FakeTransport(AsyncAbstractTransport):

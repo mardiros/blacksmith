@@ -6,8 +6,6 @@ from pydantic import BaseModel
 from result import Err, Ok, UnwrapError
 
 from blacksmith.domain.error import default_error_parser
-
-# type: ignore
 from blacksmith.domain.exceptions import HTTPError, NoResponseSchemaException
 from blacksmith.domain.model import (
     CollectionIterator,
@@ -41,7 +39,7 @@ class MyErrorFormat(BaseModel):
 def error_parser(error: HTTPError) -> MyErrorFormat:
     return MyErrorFormat(
         status_code=error.status_code,
-        **error.json,  # type: ignore
+        **error.json,
     )
 
 
@@ -143,10 +141,10 @@ def test_response_box() -> None:
     assert resp.unwrap_or_else(lambda err: bob) == alice
     assert resp.unwrap_or_raise(ValueError) == alice
 
-    assert resp.map(lambda x: x.name) == Ok("Alice")  # type: ignore
-    assert resp.map_or("Bob", lambda x: x.name) == "Alice"  # type: ignore
-    assert resp.map_or_else(lambda: "Bob", lambda x: x.name) == "Alice"  # type: ignore
-    assert resp.map_err(lambda err: err.status_code) == Ok(alice)  # type: ignore
+    assert resp.map(lambda x: x.name) == Ok("Alice")
+    assert resp.map_or("Bob", lambda x: x.name) == "Alice"
+    assert resp.map_or_else(lambda: "Bob", lambda x: x.name) == "Alice"
+    assert resp.map_err(lambda err: err.status_code) == Ok(alice)
 
     assert resp.and_then(lambda x: x.name) == "Alice"  # type: ignore
     assert resp.or_else(lambda err: err.status_code) == Ok(alice)  # type: ignore
@@ -215,10 +213,10 @@ def test_response_box_err() -> None:
         resp.unwrap_or_raise(ValueError)
     assert ctx.value.args[0] == my_parsed_error
 
-    assert resp.map(lambda x: x.name) == Err(my_parsed_error)  # type: ignore
-    assert resp.map_or("Bob", lambda x: x.name) == "Bob"  # type: ignore
-    assert resp.map_or_else(lambda: "Bob", lambda x: x.name) == "Bob"  # type: ignore
-    assert resp.map_err(lambda err: err.status_code) == Err(500)  # type: ignore
+    assert resp.map(lambda x: x.name) == Err(my_parsed_error)
+    assert resp.map_or("Bob", lambda x: x.name) == "Bob"
+    assert resp.map_or_else(lambda: "Bob", lambda x: x.name) == "Bob"
+    assert resp.map_err(lambda err: err.status_code) == Err(500)
 
     assert resp.and_then(lambda x: x.name) == Err(my_parsed_error)  # type: ignore
     assert resp.or_else(lambda err: err.status_code) == 500  # type: ignore
@@ -265,7 +263,7 @@ def test_response_box_err_default_handler() -> None:
         "/",
         "",
         "",
-        error_parser=default_error_parser,  # type: ignore
+        error_parser=default_error_parser,
     )
     assert resp.unwrap_err() == http_error
 
