@@ -3,7 +3,7 @@ from typing import Any, Literal, TypeVar
 Url = str
 ServiceName = str
 ClientName = str
-TClientName = TypeVar("TClientName", bound=str)
+TClientName = TypeVar("TClientName", bound=str, contravariant=True)
 
 ResourceName = str
 Version = str | None
