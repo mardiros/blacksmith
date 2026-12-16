@@ -10,6 +10,7 @@ from typing import Literal, cast
 
 from pydantic.fields import Field
 
+from blacksmith import URLPathSegment
 from blacksmith.domain.exceptions import HTTPError, UnregisteredServiceException
 from blacksmith.domain.model import PathInfoField, Request, Response
 from blacksmith.domain.registry import Registry
@@ -31,7 +32,7 @@ class ConsulApiError(HTTPError):
 class ServiceRequest(Request):
     """Request parameter of the Consul API to retrieve a host for a service."""
 
-    name: str = PathInfoField()
+    name: URLPathSegment = PathInfoField()
     """Name of the service to search for an endpoint."""
 
 

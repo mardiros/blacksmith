@@ -14,6 +14,7 @@ from blacksmith import (
     PostBodyField,
     QueryStringField,
     Request,
+    URLSlug,
 )
 from blacksmith.domain.exceptions import UnregisteredContentTypeException
 from blacksmith.domain.model.http import HTTPRawResponse, HTTPResponse
@@ -40,7 +41,7 @@ class GetRequest(Request): ...
 class DummyGetRequest(Request):
     secret: SecretStr = HeaderField()
     bar: int = QueryStringField()
-    name: str = PathInfoField()
+    name: URLSlug = PathInfoField()
 
 
 class DummyPostRequest(DummyGetRequest):

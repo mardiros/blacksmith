@@ -13,13 +13,14 @@ from blacksmith import (
     PathInfoField,
     Request,
     Response,
+    URLPathSegment,
     register,
 )
 from blacksmith.domain.model.http import HTTPRequest
 
 
 class TLDInfoGetParam(Request):
-    name: str = PathInfoField()
+    name: URLPathSegment = PathInfoField()
 
 
 class TLDResponse(Response):

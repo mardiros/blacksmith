@@ -15,6 +15,7 @@ from blacksmith import (
     QueryStringField,
     Request,
     Response,
+    URLSlug,
     register,
 )
 from blacksmith.domain.exceptions import NoContractException
@@ -48,7 +49,7 @@ class ListItem(Request):
 
 
 class GetItem(Request):
-    item_name: str = PathInfoField()
+    item_name: URLSlug = PathInfoField()
 
 
 class UpdateItem(GetItem):
