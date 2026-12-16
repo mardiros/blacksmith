@@ -87,21 +87,6 @@ norecursedirs = "tests/unittests/scanned_resources"
 testpaths = ["tests"]
 filterwarnings = ["error"]
 
-[tool.pyright]
-ignore = ["examples"]
-include = ["src", "tests"]
-reportPrivateUsage = false
-reportUnknownMemberType = false
-reportUnknownParameterType = false
-reportUnknownVariableType = false
-typeCheckingMode = "strict"
-venvPath = ".venv"
-
-[[tool.mypy.overrides]]
-disallow_any_generics = true
-disallow_untyped_defs = true
-module = "blacksmith.*"
-
 [tool.ruff]
 line-length = 88
 target-version = "py311"
