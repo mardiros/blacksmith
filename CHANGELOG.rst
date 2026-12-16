@@ -1,3 +1,9 @@
+6.0.1 - Released on 2026-12-16
+------------------------------
+* :class:`blacksmith.PathInfoField` are not url encoded before querying to prevent injection.
+  Use :class:`blacksmith.SafeURL` to avoid encoding `/` in the path, all other chars are always url encoded.
+* Add a type :class:`blacksmith.URLPathSegment` used to prevent path traversal while validating a path in a schema.
+
 6.0.0 - Released on 2026-11-27
 ------------------------------
 * APIBreak (Typing only): Update the generic types of :class:`blacksmith.AsyncClientFactory`
