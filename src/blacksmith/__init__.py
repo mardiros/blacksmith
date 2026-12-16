@@ -26,8 +26,9 @@ from .domain.model import (
     ResponseBox,
     TCollectionResponse,
     TResponse,
+    URLPathSegment,
 )
-from .domain.model.http import HTTPRequest, HTTPResponse
+from .domain.model.http import HTTPRequest, HTTPResponse, SafeURL
 from .domain.registry import register
 from .domain.scanner import scan
 from .middleware._async import (
@@ -92,6 +93,8 @@ __all__ = [
     "Response",
     "HeaderField",
     "PathInfoField",
+    "URLPathSegment",
+    "SafeURL",
     "PostBodyField",
     "QueryStringField",
     "Attachment",

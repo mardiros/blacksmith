@@ -22,6 +22,7 @@ from .params import (
     ResponseBox,
     TCollectionResponse,
     TResponse,
+    URLPathSegment,
 )
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "HTTPResponse",
     "HTTPTimeout",
     "PathInfoField",
+    "URLPathSegment",
     "PostBodyField",
     "QueryStringField",
     "Attachment",
