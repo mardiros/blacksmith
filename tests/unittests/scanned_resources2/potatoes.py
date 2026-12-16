@@ -1,12 +1,12 @@
 from typing import Literal
 
-from blacksmith import PathInfoField, Request, Response
+from blacksmith import PathInfoField, Request, Response, URLSlug
 
 from ..scanned_resources import registry
 
 
 class GetParam(Request):
-    name: str = PathInfoField()
+    name: URLSlug = PathInfoField()
 
 
 class Bintje(Response):

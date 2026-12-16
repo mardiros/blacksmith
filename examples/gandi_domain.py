@@ -15,6 +15,7 @@ from blacksmith import (
     QueryStringField,
     Request,
     Response,
+    URLSlug,
     register,
 )
 
@@ -52,7 +53,7 @@ class Domain(Response):
 
 
 class DomainParam(Request):
-    name: str = PathInfoField(...)
+    name: URLSlug = PathInfoField(...)
 
 
 class CollectionDomainParam(Request):

@@ -56,13 +56,14 @@ null, but implicit ``None`` are not serialized to http request.
 See example below:
 
 .. code-block::
+   from blacksmith import URLSlug, PathInfoField, PostBodyField, Request, register
 
    class PatchDummy(Request):
-      name: str = PathInfoField()
+      name: URLSlug = PathInfoField()
       state: str | None = PostBodyField(None)
       country: str | None = PostBodyField(None)
 
-   blacksmith.register(
+   register(
       client_name="api",
       resource="dummy",
       service="api",
@@ -88,9 +89,10 @@ See example below:
    Default values are always sent, so imagine the following example
 
    .. code-block::
+      from blacksmith import URLSlug, PathInfoField, PostBodyField, Request
 
       class PatchDummy(Request):
-         name: str = PathInfoField()
+         name: URLSlug = PathInfoField()
          state: str | None = PostBodyField()
          country: str | None = PostBodyField(default="FR")
 
@@ -100,3 +102,38 @@ See example below:
    sent a ``None`` value for country.
 
    **default values has to be used sparingly**.
+
+
+Path variable types
+~~~~~~~~~~~~~~~~~~~
+
+:class:`blacksmith.PathInfoField` is used to declare variables in a resource path.
+
+For example, when a type is declarPath variable types
+~~~~~~~~~~~~~~~~~~~
+
+:class:`blacksmith.PathInfoField` is used to replace type in a resource.
+
+for example when a type name is used `name` as an PathInfoField,
+it has to be present in the route url pattern, enclosed by curly brace.
+i.e.: `{name}`.
+
+There are 2 pydantic annotated types added in blacksmith API to avoid
+security issue with this kind of variable. the :class:`blacksmith.URLPathSegment`
+and the :class:`blacksmith.URLSlug`.
+
+``URLPathSegment`` will not allow path traversal such as ``../users/123``
+which can lead to consume another resources from a path, and ``URLSlug`` which
+forbid all url query separators.
+
+``PathInfoField`` named ``name``, the corresponding resource URL pattern must contain
+a matching placeholder enclosed in curly braces: ``{name}``.
+
+The Blacksmith API provides two Pydantic annotated types to help prevent URL-related security issues: :class:`blacksmith.URLPathSegment` and :class:`blacksmith.URLSlug`.
+
+- ``URLPathSegment`` allows path segments but rejects parent-directory
+traversal sequences such as ``../users/123``, which could otherwise allow
+access to unintended resources.
+
+- ``URLSlug`` is more restrictive and additionally forbids URL delimiters
+such as ``/``, ``?``, and ``#``.

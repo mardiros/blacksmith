@@ -6,6 +6,7 @@ from blacksmith import (
     QueryStringField,
     Request,
     Response,
+    URLSlug,
     register,
 )
 
@@ -35,7 +36,7 @@ class ListItem(Request):
 
 
 class GetItem(Request):
-    item_name: str = PathInfoField()
+    item_name: URLSlug = PathInfoField()
 
 
 class UpdateItem(GetItem):

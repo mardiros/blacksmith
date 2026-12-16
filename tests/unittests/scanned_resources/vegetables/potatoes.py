@@ -1,10 +1,10 @@
-from blacksmith import PathInfoField, Request, Response
+from blacksmith import PathInfoField, Request, Response, URLSlug
 
 from .. import registry
 
 
 class GetParam(Request):
-    name: str = PathInfoField()
+    name: URLSlug = PathInfoField()
 
 
 class GetResponse(Response):

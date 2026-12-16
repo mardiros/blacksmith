@@ -1,8 +1,8 @@
-from blacksmith import PathInfoField, Request, Response, register
+from blacksmith import PathInfoField, Request, Response, URLSlug, register
 
 
 class UserRequest(Request):
-    username: str = PathInfoField()
+    username: URLSlug = PathInfoField()
 
 
 class User(Response):

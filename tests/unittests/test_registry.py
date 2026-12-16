@@ -8,11 +8,12 @@ from blacksmith.domain.exceptions import ConfigurationError, UnregisteredClientE
 from blacksmith.domain.model import PathInfoField, PostBodyField, Request, Response
 from blacksmith.domain.model.params import QueryStringField
 from blacksmith.domain.registry import Registry
+from src.blacksmith.domain.model.params import URLSlug
 
 
 def test_default_registry() -> None:
     class DummyRequest(Request):
-        name: str = PathInfoField()
+        name: URLSlug = PathInfoField()
 
     class Dummy(Response):
         name: str
@@ -52,7 +53,7 @@ def test_default_registry() -> None:
 
 def test_registry_without_collection() -> None:
     class DummyRequest(Request):
-        name: str = PathInfoField()
+        name: URLSlug = PathInfoField()
 
     class Dummy(Response):
         name: str
@@ -86,7 +87,7 @@ def test_registry_without_collection() -> None:
 
 def test_registry_without_response() -> None:
     class DummyRequest(Request):
-        name: str = PathInfoField()
+        name: URLSlug = PathInfoField()
 
     registry = Registry()
     registry.register(
@@ -116,11 +117,11 @@ def test_registry_without_response() -> None:
 
 def test_registry_with_union_type() -> None:
     class FooRequest(Request):
-        name: str = PathInfoField()
+        name: URLSlug = PathInfoField()
         type: Literal["foo"] = QueryStringField()
 
     class BarRequest(Request):
-        name: str = PathInfoField()
+        name: URLSlug = PathInfoField()
         type: Literal["bar"] = QueryStringField()
 
     registry = Registry()
@@ -225,7 +226,7 @@ def test_registry_complete() -> None:
         name: str = PostBodyField()
 
     class DummyRequest(Request):
-        name: str = PathInfoField()
+        name: URLSlug = PathInfoField()
 
     class Dummy(Response):
         name: str

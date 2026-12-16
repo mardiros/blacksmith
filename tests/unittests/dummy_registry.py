@@ -1,10 +1,10 @@
-from blacksmith import PathInfoField, Request, Response
+from blacksmith import PathInfoField, Request, Response, URLSlug
 from blacksmith.domain.model import PostBodyField
 from blacksmith.domain.registry import Registry
 
 
 class GetParam(Request):
-    name: str = PathInfoField()
+    name: URLSlug = PathInfoField()
 
 
 class PostParam(Request):
