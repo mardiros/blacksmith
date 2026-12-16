@@ -2,9 +2,10 @@ from collections.abc import Mapping
 from typing import Any, Literal
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from result import Err, Ok, UnwrapError
 
+from blacksmith import PathInfoField
 from blacksmith.domain.error import default_error_parser
 from blacksmith.domain.exceptions import HTTPError, NoResponseSchemaException
 from blacksmith.domain.model import (
@@ -16,6 +17,7 @@ from blacksmith.domain.model import (
     ResponseBox,
 )
 from blacksmith.domain.model.http import HTTPTimeout, SafeURL, parse_header_links
+from blacksmith.domain.model.params import URLPathSegment
 
 
 class Vanilla(BaseModel):
@@ -97,6 +99,35 @@ def test_request_url_encoded_safe() -> None:
     )
 
     assert req.url == "/templates/path/to/template"
+
+
+class Foo(BaseModel):
+    slug: URLPathSegment = PathInfoField()
+
+
+@pytest.mark.parametrize(
+    "slug,expected",
+    [
+        pytest.param("../stuff", "Parent directory traversal is not allowed"),
+    ],
+)
+def test_path_traversal(slug: str, expected: str):
+    with pytest.raises(ValidationError) as ctx:
+        assert Foo(slug=slug)
+
+    assert expected in str(ctx.value)
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        pytest.param("foo/bar", id="segment"),
+        pytest.param("file.txt", id="filename"),
+    ],
+)
+def test_path_traversal_ok(slug: str):
+    foo = Foo(slug=slug)
+    assert foo.slug == slug
 
 
 def test_parse_header_links() -> None:

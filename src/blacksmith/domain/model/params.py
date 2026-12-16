@@ -3,13 +3,14 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from functools import partial
 from typing import (
+    Annotated,
     Any,
     Generic,
     TypeVar,
     cast,
 )
 
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import AfterValidator, BaseModel, Field, JsonValue
 from result import Result
 from result.result import F, U
 
@@ -31,6 +32,21 @@ ATTACHMENT: HttpLocation = "attachment"
 
 PathInfoField = partial(Field, json_schema_extra={"location": cast(JsonValue, PATH)})
 """Declare field that are serialized to the path info."""
+
+
+def validate_path(value: str) -> str:
+    if ".." in value.split("/"):
+        raise ValueError("Parent directory traversal is not allowed")
+    return value
+
+
+URLPathSegment = Annotated[
+    str,
+    AfterValidator(validate_path),
+]
+"""Annotated type to create a path segment."""
+
+
 HeaderField = partial(Field, json_schema_extra={"location": cast(JsonValue, HEADER)})
 """Declare field that are serialized in http request header."""
 QueryStringField = partial(
