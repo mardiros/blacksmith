@@ -10,7 +10,7 @@ from typing import (
     cast,
 )
 
-from pydantic import AfterValidator, BaseModel, Field, JsonValue
+from pydantic import AfterValidator, BaseModel, Field, JsonValue, StringConstraints
 from result import Result
 from result.result import F, U
 
@@ -46,6 +46,11 @@ URLPathSegment = Annotated[
 ]
 """Annotated type to create a path segment."""
 
+URLSlug = Annotated[
+    str,
+    StringConstraints(pattern=r"^[^./?#]*$"),
+]
+"""A URL path segment that additionally excludes slashes."""
 
 HeaderField = partial(Field, json_schema_extra={"location": cast(JsonValue, HEADER)})
 """Declare field that are serialized in http request header."""

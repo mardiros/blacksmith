@@ -27,6 +27,7 @@ from .domain.model import (
     TCollectionResponse,
     TResponse,
     URLPathSegment,
+    URLSlug,
 )
 from .domain.model.http import HTTPRequest, HTTPResponse, SafeURL
 from .domain.registry import register
@@ -94,6 +95,7 @@ __all__ = [
     "HeaderField",
     "PathInfoField",
     "URLPathSegment",
+    "URLSlug",
     "SafeURL",
     "PostBodyField",
     "QueryStringField",

@@ -17,7 +17,7 @@ from blacksmith.domain.model import (
     ResponseBox,
 )
 from blacksmith.domain.model.http import HTTPTimeout, SafeURL, parse_header_links
-from blacksmith.domain.model.params import URLPathSegment
+from blacksmith.domain.model.params import URLPathSegment, URLSlug
 
 
 class Vanilla(BaseModel):
@@ -128,6 +128,39 @@ def test_path_traversal(slug: str, expected: str):
 def test_path_traversal_ok(slug: str):
     foo = Foo(slug=slug)
     assert foo.slug == slug
+
+
+class FooSlug(BaseModel):
+    slug: URLSlug = PathInfoField()
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        pytest.param("./foo"),
+        pytest.param("../bar/1"),
+        pytest.param("stuff?more"),
+        pytest.param("stuff#more"),
+        pytest.param(SafeURL("../bar/1")),
+    ],
+)
+def test_slug_field(slug: str):
+    with pytest.raises(ValidationError) as ctx:
+        assert FooSlug(slug=slug)
+
+    assert "String should match pattern" in str(ctx.value)
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        pytest.param("foo"),
+        pytest.param("bar"),
+        pytest.param(SafeURL("foo")),
+    ],
+)
+def test_slug_field_ok(slug: str):
+    assert FooSlug(slug=slug).slug == slug
 
 
 def test_parse_header_links() -> None:
