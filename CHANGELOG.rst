@@ -1,3 +1,7 @@
+6.0.2 - Released on 2026-12-16
+------------------------------
+* Add type :class:`blacksmith.URLSlug` to be event more strict that the :class:`blacksmith.URLPathSegment` type.
+
 6.0.1 - Released on 2026-12-16
 ------------------------------
 * :class:`blacksmith.PathInfoField` are not url encoded before querying to prevent injection.
